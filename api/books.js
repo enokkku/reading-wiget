@@ -35,6 +35,11 @@ export default async function handler(req, res) {
       startCursor = data.next_cursor;
     }
 
+    // 디버깅용: 첫 번째 항목의 속성 이름과 타입 목록 추출
+    const sampleProps = results[0]
+      ? Object.entries(results[0].properties).map(([k, v]) => `${k}(${v.type})`)
+      : [];
+
     const books = results
       .map((page) => {
         const props = page.properties || {};
@@ -43,15 +48,20 @@ export default async function handler(req, res) {
         const titleProp = Object.values(props).find((p) => p.type === 'title');
         const title = titleProp?.title?.map((t) => t.plain_text).join('') || '제목 없음';
 
-        // 2. '독서 기록' 날짜 속성만 추출
-        const dateProp =
-          props['독서 기록'] ||
-          Object.entries(props).find(([key, val]) => key.includes('독서') && val.type === 'date')?.[1];
+        // 2. 날짜 추출: 공백 제거 후 '독서기록' 우선 탐색 -> 없으면 값이 들어있는 아무 date 타입 속성 선택
+        const entries = Object.entries(props);
+        let dateEntry = entries.find(
+          ([key, val]) => key.replace(/\s+/g, '').includes('독서기록') && val.type === 'date'
+        );
+        if (!dateEntry) {
+          dateEntry = entries.find(([, val]) => val.type === 'date' && val.date?.start);
+        }
 
-        const start = dateProp?.date?.start ? dateProp.date.start.slice(0, 10) : null;
-        const end = dateProp?.date?.end ? dateProp.date.end.slice(0, 10) : start;
+        const dateObj = dateEntry ? dateEntry[1].date : null;
+        const start = dateObj?.start ? dateObj.start.slice(0, 10) : null;
+        const end = dateObj?.end ? dateObj.end.slice(0, 10) : start;
 
-        // 3. 표지 이미지 추출 (파일과 미디어 속성 우선, 없으면 페이지 커버)
+        // 3. 표지 추출
         let cover = '';
         const fileProp = Object.values(props).find((p) => p.type === 'files' && p.files?.length > 0);
         if (fileProp) {
@@ -72,8 +82,16 @@ export default async function handler(req, res) {
       })
       .filter((book) => book.start);
 
-    res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
-    return res.status(200).json({ books });
+    // 캐시 없이 즉시 반영되도록 설정
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({
+      books,
+      debug: {
+        totalPages: results.length,
+        matchedBooks: books.length,
+        sampleProps,
+      },
+    });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
