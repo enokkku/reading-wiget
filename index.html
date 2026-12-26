@@ -19,32 +19,36 @@
       background-color: var(--bg);
       color: var(--ink);
       font-family: 'Crimson Text', 'Noto Serif KR', serif;
-      padding: 18px 20px;
+      padding: 12px 14px;
       user-select: none;
+    }
+    .calendar-wrap {
+      max-width: 620px; /* 달력 전체 크기를 아담하게 제한 */
+      margin: 0 auto;
     }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
     .month-title {
-      font-size: 26px;
+      font-size: 21px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
     .nav {
       display: flex;
-      gap: 6px;
+      gap: 4px;
     }
     .nav button {
       background: var(--btn-bg);
       color: var(--ink);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 11px;
+      border-radius: 5px;
+      padding: 2px 9px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 12px;
       cursor: pointer;
     }
     .nav button:hover {
@@ -55,10 +59,10 @@
       background: #EBE0C5;
       border: 1px dashed var(--line);
       color: var(--ink);
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-radius: 6px;
-      font-size: 13px;
-      margin-bottom: 12px;
+      font-size: 12px;
+      margin-bottom: 10px;
       line-height: 1.5;
       user-select: text;
     }
@@ -66,27 +70,27 @@
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       border-bottom: 1.5px solid var(--ink);
-      padding-bottom: 6px;
-      margin-bottom: 4px;
-      font-size: 12px;
+      padding-bottom: 4px;
+      margin-bottom: 2px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--muted);
       text-align: center;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
     }
     .week-row {
       position: relative;
       border-bottom: 1px solid var(--border);
-      min-height: 88px;
-      padding-bottom: 6px;
+      min-height: 54px; /* 책이 없는 주는 컴팩트하게 */
+      padding-bottom: 4px;
     }
     .days-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
     }
     .day-cell {
-      padding: 4px 6px;
-      font-size: 13px;
+      padding: 3px 5px;
+      font-size: 12px;
       color: var(--ink);
     }
     .day-cell.other-month {
@@ -97,9 +101,9 @@
       color: var(--bg);
       border-radius: 50%;
       display: inline-block;
-      width: 22px;
-      height: 22px;
-      line-height: 22px;
+      width: 19px;
+      height: 19px;
+      line-height: 19px;
       text-align: center;
       font-weight: 700;
     }
@@ -108,29 +112,31 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      padding: 0 2px;
+      padding: 2px 2px 4px;
     }
     .bar-track {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       align-items: center;
-      min-height: 44px;
+      min-height: 68px; /* 커진 표지가 여유 있게 들어가는 높이 */
     }
     .book-span {
+      --book-color: var(--line);
       position: relative;
       display: flex;
       align-items: center;
-      height: 42px;
+      height: 66px;
       padding: 0 4px;
       text-decoration: none;
       color: var(--ink);
     }
     .book-line {
       width: 100%;
-      height: 2.5px;
-      background-color: var(--line);
+      height: 3px;
+      background-color: var(--book-color);
       border-radius: 2px;
       position: relative;
+      transition: background-color 0.35s ease;
     }
     .book-line::before,
     .book-line::after {
@@ -138,10 +144,11 @@
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background-color: var(--line);
+      background-color: var(--book-color);
+      transition: background-color 0.35s ease;
     }
     .book-line.has-start::before { left: 0; }
     .book-line:not(.has-start)::before { display: none; }
@@ -153,14 +160,19 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 30px;
-      height: 42px;
+      width: 44px;   /* 표지 크기 대폭 확대 */
+      height: 64px;
       object-fit: cover;
-      border-radius: 3px;
-      border: 1px solid var(--ink);
-      box-shadow: 0 2px 5px rgba(59, 40, 30, 0.3);
+      border-radius: 4px;
+      border: 1.5px solid var(--book-color);
+      box-shadow: 0 3px 7px rgba(59, 40, 30, 0.28);
       background: var(--btn-bg);
       z-index: 2;
+      transition: transform 0.2s ease, border-color 0.35s ease;
+    }
+    .book-span:hover .book-cover {
+      transform: translate(-50%, -50%) scale(1.08);
+      z-index: 5;
     }
     .book-badge {
       position: absolute;
@@ -168,7 +180,7 @@
       top: 50%;
       transform: translate(-50%, -50%);
       background: var(--btn-bg);
-      border: 1px solid var(--line);
+      border: 1px solid var(--book-color);
       padding: 2px 7px;
       border-radius: 4px;
       font-size: 11px;
@@ -181,224 +193,30 @@
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="month-title" id="monthTitle">Loading...</div>
-    <div class="nav">
-      <button id="prevBtn">◀</button>
-      <button id="todayBtn">Today</button>
-      <button id="nextBtn">▶</button>
+  <div class="calendar-wrap">
+    <div class="header">
+      <div class="month-title" id="monthTitle">Loading...</div>
+      <div class="nav">
+        <button id="prevBtn">◀</button>
+        <button id="todayBtn">Today</button>
+        <button id="nextBtn">▶</button>
+      </div>
     </div>
-  </div>
 
-  <div class="status-box" id="statusBox"></div>
+    <div class="status-box" id="statusBox"></div>
 
-  <div class="weekdays">
-    <div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div><div>SUN</div>
+    <div class="weekdays">
+      <div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div><div>SUN</div>
+    </div>
+    <div id="calendarBody"></div>
   </div>
-  <div id="calendarBody"></div>
 
   <script>
     let currentDate = new Date();
     let allBooks = [];
+    const colorCache = new Map();
 
     const monthNames = ["Jan'", "Feb'", "Mar'", "Apr'", "May'", "Jun'", "Jul'", "Aug'", "Sep'", "Oct'", "Nov'", "Dec'"];
 
     function showStatus(html) {
-      const box = document.getElementById('statusBox');
-      box.style.display = 'block';
-      box.innerHTML = html;
-    }
-
-    function fmt(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    async function loadBooks() {
-      try {
-        const res = await fetch('/api/books?t=' + Date.now());
-        const text = await res.text();
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch (e) {
-          showStatus(`⚠️ <b>/api/books 응답 오류 (상태코드 ${res.status}):</b> 서버에서 API 파일을 찾지 못했습니다. 깃허브의 <code>api/books.js</code> 위치나 Vercel에 연결된 깃허브 저장소를 확인해 주세요.`);
-          renderCalendar();
-          return;
-        }
-
-        if (!res.ok || data.error) {
-          showStatus(`⚠️ <b>노션 연동 오류:</b> ${data.error || res.statusText}`);
-          renderCalendar();
-          return;
-        }
-
-        allBooks = data.books || [];
-
-        if (allBooks.length === 0) {
-          const dbg = data.debug;
-          if (dbg) {
-            if (dbg.totalPages === 0) {
-              showStatus(`⚠️ <b>노션 표에서 넘어온 항목이 0개입니다.</b><br>1) 노션 독서 표 우측 상단 <code>···</code> → <b>연결</b>에 API 통합이 추가되어 있는지,<br>2) Vercel의 <code>DATABASE_ID</code>가 이 표의 ID가 맞는지 확인해 주세요.`);
-            } else {
-              showStatus(`⚠️ <b>노션에서 총 ${dbg.totalPages}권을 찾았지만, 날짜가 읽힌 책이 0권입니다.</b><br>감지된 열 목록: <code>${(dbg.sampleProps || []).join(', ')}</code>`);
-            }
-          } else {
-            showStatus(`⚠️ <b>불러온 책이 0권입니다.</b> (이전 버전의 <code>api/books.js</code>가 실행 중입니다. 노션 표에 '연결'이 되어 있는지 또는 최신 코드가 배포되었는지 확인해 주세요.)`);
-          }
-        } else {
-          // 이번 달에 책이 없으면 가장 최근 책이 있는 달로 자동 이동
-          const ym = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
-          const hasThisMonth = allBooks.some(b => b.start.slice(0, 7) <= ym && b.end.slice(0, 7) >= ym);
-          if (!hasThisMonth) {
-            const sorted = [...allBooks].sort((a, b) => b.start.localeCompare(a.start));
-            const [y, m] = sorted[0].start.split('-').map(Number);
-            currentDate = new Date(y, m - 1, 1);
-          }
-        }
-
-        renderCalendar();
-      } catch (err) {
-        showStatus(`⚠️ <b>네트워크 오류:</b> ${err.message}`);
-        renderCalendar();
-      }
-    }
-
-    function renderCalendar() {
-      const year = currentDate.getFullYear();
-      const month = currentDate.getMonth();
-      document.getElementById('monthTitle').textContent = `${monthNames[month]} ${year}`;
-
-      const firstDay = new Date(year, month, 1);
-      const startOffset = (firstDay.getDay() + 6) % 7; // 월요일 시작
-      const gridStart = new Date(year, month, 1 - startOffset);
-
-      const lastDay = new Date(year, month + 1, 0);
-      const totalDays = startOffset + lastDay.getDate();
-      const weeksCount = Math.ceil(totalDays / 7);
-
-      const todayStr = fmt(new Date());
-      const body = document.getElementById('calendarBody');
-      body.innerHTML = '';
-
-      for (let w = 0; w < weeksCount; w++) {
-        const weekStart = new Date(gridStart);
-        weekStart.setDate(gridStart.getDate() + w * 7);
-        const weekEnd = new Date(weekStart);
-        weekEnd.setDate(weekStart.getDate() + 6);
-
-        const weekStartStr = fmt(weekStart);
-        const weekEndStr = fmt(weekEnd);
-
-        const weekRow = document.createElement('div');
-        weekRow.className = 'week-row';
-
-        const daysGrid = document.createElement('div');
-        daysGrid.className = 'days-grid';
-
-        for (let d = 0; d < 7; d++) {
-          const cellDate = new Date(weekStart);
-          cellDate.setDate(weekStart.getDate() + d);
-          const cellStr = fmt(cellDate);
-
-          const cell = document.createElement('div');
-          cell.className = 'day-cell';
-          if (cellDate.getMonth() !== month) cell.classList.add('other-month');
-          if (cellStr === todayStr) cell.classList.add('today');
-
-          const span = document.createElement('span');
-          span.className = 'day-num';
-          span.textContent = cellDate.getDate();
-          cell.appendChild(span);
-          daysGrid.appendChild(cell);
-        }
-        weekRow.appendChild(daysGrid);
-
-        // 이번 주에 걸치는 책 필터링
-        const weekBooks = allBooks.filter(b => b.start <= weekEndStr && b.end >= weekStartStr);
-
-        if (weekBooks.length > 0) {
-          const barsLayer = document.createElement('div');
-          barsLayer.className = 'bars-layer';
-
-          // 줄 배치 (겹치지 않게 레인 배정)
-          const lanes = [];
-          weekBooks.forEach(book => {
-            const sCol = book.start <= weekStartStr ? 1 : Math.floor((new Date(book.start + 'T00:00:00') - weekStart) / 86400000) + 1;
-            const eCol = book.end >= weekEndStr ? 7 : Math.floor((new Date(book.end + 'T00:00:00') - weekStart) / 86400000) + 1;
-            const item = { book, sCol, eCol };
-
-            let placed = false;
-            for (const lane of lanes) {
-              if (lane[lane.length - 1].eCol < sCol) {
-                lane.push(item);
-                placed = true;
-                break;
-              }
-            }
-            if (!placed) lanes.push([item]);
-          });
-
-          lanes.forEach(lane => {
-            const track = document.createElement('div');
-            track.className = 'bar-track';
-
-            lane.forEach(({ book, sCol, eCol }) => {
-              const link = document.createElement('a');
-              link.className = 'book-span';
-              link.href = book.url || '#';
-              link.target = '_blank';
-              link.title = `${book.title} (${book.start} ~ ${book.end})`;
-              link.style.gridColumn = `${sCol} / ${eCol + 1}`;
-
-              const line = document.createElement('div');
-              line.className = 'book-line';
-              if (book.start >= weekStartStr) line.classList.add('has-start');
-              if (book.end <= weekEndStr) line.classList.add('has-end');
-              link.appendChild(line);
-
-              if (book.cover) {
-                const img = document.createElement('img');
-                img.className = 'book-cover';
-                img.src = book.cover;
-                img.alt = book.title;
-                link.appendChild(img);
-              } else {
-                const badge = document.createElement('span');
-                badge.className = 'book-badge';
-                badge.textContent = book.title;
-                link.appendChild(badge);
-              }
-
-              track.appendChild(link);
-            });
-
-            barsLayer.appendChild(track);
-          });
-
-          weekRow.appendChild(barsLayer);
-        }
-
-        body.appendChild(weekRow);
-      }
-    }
-
-    document.getElementById('prevBtn').addEventListener('click', () => {
-      currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
-      renderCalendar();
-    });
-    document.getElementById('nextBtn').addEventListener('click', () => {
-      currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
-      renderCalendar();
-    });
-    document.getElementById('todayBtn').addEventListener('click', () => {
-      currentDate = new Date();
-      renderCalendar();
-    });
-
-    loadBooks();
-  </script>
-</body>
-</html>
+      const box = document.getElementBy
