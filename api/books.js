@@ -1,4 +1,19 @@
 export default async function handler(req, res) {
+  // 표지 이미지 색상 추출용 프록시 (브라우저 CORS 우회)
+  if (req.query && req.query.proxyCover) {
+    try {
+      const imgRes = await fetch(req.query.proxyCover);
+      if (!imgRes.ok) return res.status(imgRes.status).end();
+      const contentType = imgRes.headers.get('content-type') || 'image/jpeg';
+      const buffer = Buffer.from(await imgRes.arrayBuffer());
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      return res.status(200).send(buffer);
+    } catch (e) {
+      return res.status(500).end();
+    }
+  }
+
   const token = process.env.NOTION_TOKEN;
   const databaseId = process.env.DATABASE_ID;
 
@@ -35,7 +50,6 @@ export default async function handler(req, res) {
       startCursor = data.next_cursor;
     }
 
-    // 디버깅용: 첫 번째 항목의 속성 이름과 타입 목록 추출
     const sampleProps = results[0]
       ? Object.entries(results[0].properties).map(([k, v]) => `${k}(${v.type})`)
       : [];
@@ -44,11 +58,9 @@ export default async function handler(req, res) {
       .map((page) => {
         const props = page.properties || {};
 
-        // 1. 제목 추출
         const titleProp = Object.values(props).find((p) => p.type === 'title');
         const title = titleProp?.title?.map((t) => t.plain_text).join('') || '제목 없음';
 
-        // 2. 날짜 추출: 공백 제거 후 '독서기록' 우선 탐색 -> 없으면 값이 들어있는 아무 date 타입 속성 선택
         const entries = Object.entries(props);
         let dateEntry = entries.find(
           ([key, val]) => key.replace(/\s+/g, '').includes('독서기록') && val.type === 'date'
@@ -61,38 +73,8 @@ export default async function handler(req, res) {
         const start = dateObj?.start ? dateObj.start.slice(0, 10) : null;
         const end = dateObj?.end ? dateObj.end.slice(0, 10) : start;
 
-        // 3. 표지 추출
         let cover = '';
         const fileProp = Object.values(props).find((p) => p.type === 'files' && p.files?.length > 0);
         if (fileProp) {
           const firstFile = fileProp.files[0];
           cover = firstFile.file?.url || firstFile.external?.url || '';
-        } else if (page.cover) {
-          cover = page.cover.file?.url || page.cover.external?.url || '';
-        }
-
-        return {
-          id: page.id,
-          title,
-          start,
-          end,
-          cover,
-          url: page.url,
-        };
-      })
-      .filter((book) => book.start);
-
-    // 캐시 없이 즉시 반영되도록 설정
-    res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).json({
-      books,
-      debug: {
-        totalPages: results.length,
-        matchedBooks: books.length,
-        sampleProps,
-      },
-    });
-  } catch (err) {
-    return res.status(500).json({ error: err.message });
-  }
-}
