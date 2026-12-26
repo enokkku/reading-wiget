@@ -78,3 +78,31 @@ export default async function handler(req, res) {
         if (fileProp) {
           const firstFile = fileProp.files[0];
           cover = firstFile.file?.url || firstFile.external?.url || '';
+        } else if (page.cover) {
+          cover = page.cover.file?.url || page.cover.external?.url || '';
+        }
+
+        return {
+          id: page.id,
+          title,
+          start,
+          end,
+          cover,
+          url: page.url,
+        };
+      })
+      .filter((book) => book.start);
+
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({
+      books,
+      debug: {
+        totalPages: results.length,
+        matchedBooks: books.length,
+        sampleProps,
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+}
